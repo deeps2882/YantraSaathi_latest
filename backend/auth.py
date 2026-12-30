@@ -15,7 +15,20 @@ import time
 import datetime as dt
 import re
 
-from server import ApiError, audit, now, public_user, check
+# Resolve the running server module so API exceptions are caught by its handler
+# whether started as "python server.py" or imported by the unit test suite.
+try:
+    import __main__ as _server
+    if not hasattr(_server, "ApiError"):
+        raise ImportError
+except ImportError:
+    import server as _server
+
+ApiError = _server.ApiError
+audit = _server.audit
+now = _server.now
+public_user = _server.public_user
+check = _server.check
 
 
 def _accounts():
