@@ -77,9 +77,6 @@ def request_otp(db, data):
     check(isinstance(mobile, str) and re.fullmatch(r"[6-9]\d{9}", mobile),
           "Enter a valid 10-digit mobile number")
     account = _accounts().get(mobile)
-    # Do not reveal whether a phone number is registered.
-    if account is None:
-        return {"message": "If this number is enrolled for staging, a test code is available"}
     otp_config = os.environ.get("YS_STAGING_OTP", "")
     check(re.fullmatch(r"\d{6}", otp_config), "Staging test code must be exactly six digits", 503)
     cutoff = (now() - dt.timedelta(minutes=15)).isoformat()
@@ -88,7 +85,8 @@ def request_otp(db, data):
                        (mobile, cutoff)).fetchone()[0]
     check(count < 3, "Too many code requests. Try again later.", 429)
     challenge_id = secrets.token_urlsafe(24)
-    otp = os.environ["YS_STAGING_OTP"]
+    configured_otp = os.environ["YS_STAGING_OTP"]
+    otp = configured_otp if account is not None else f"{(int(configured_otp) + 1) % 1000000:06d}"
     pepper = os.environ.get("YS_AUTH_PEPPER", "")
     check(len(pepper) >= 32, "Authentication pepper must be at least 32 characters", 503)
     digest = hmac.new(pepper.encode(), (challenge_id + ":" + mobile + ":" + otp).encode(),
