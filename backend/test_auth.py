@@ -1,0 +1,117 @@
+"""Staging authentication security tests (no real SMS is sent)."""
+import base64
+import datetime as dt
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+
+import server as s
+import auth as a
+
+
+def totp(secret, at):
+    key = base64.b32decode(secret + "=" * ((8 - len(secret) % 8) % 8))
+    counter = int(at // 30)
+    digest = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
+    offset = digest[-1] & 15
+    value = (struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7fffffff) % 1000000
+    return f"{value:06d}"
+
+
+class StagingAuthTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old_db, self.old_now = s.DB_PATH, s.now
+        s.DB_PATH = str(Path(self.tmp.name) / "staging.sqlite3")
+        s.now = lambda: dt.datetime(2026, 12, 30, 12, 0, tzinfo=s.IST)
+        self.env = {
+            "YS_AUTH_MODE": "staging",
+            "YS_AUTH_PEPPER": "p" * 48,
+            "YS_STAGING_OTP": "246810",
+            "YS_EXPOSE_TEST_OTP": "1",
+            "YS_ADMIN_TOTP_SECRET": "JBSWY3DPEHPK3PXP",
+            "YS_STAGING_ACCOUNTS_JSON": json.dumps({
+                "9000000001": {"role": "customer", "name": "Staging Farmer"},
+                "9000000002": {"role": "owner", "name": "Staging Owner", "approved": True},
+                "9000000003": {"role": "owner", "name": "Pending Owner", "approved": False},
+                "9000000004": {"role": "admin", "name": "Staging Admin"}
+            })
+        }
+        self.old_env = {k: os.environ.get(k) for k in self.env}
+        os.environ.update(self.env)
+        s.initialize()
+        self.db = s.connect()
+
+    def tearDown(self):
+        self.db.close()
+        for key, value in self.old_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        s.DB_PATH, s.now = self.old_db, self.old_now
+        self.tmp.cleanup()
+
+    def challenge(self, mobile):
+        return a.request_otp(self.db, {"mobile": mobile})["challenge_id"]
+
+    def test_role_is_server_assigned_not_client_selected(self):
+        challenge = self.challenge("9000000001")
+        result = a.verify_otp(self.db, {"mobile": "9000000001",
+            "challenge_id": challenge, "otp": "246810", "role": "admin"})
+        self.assertEqual(result["user"]["role"], "customer")
+
+    def test_admin_requires_independent_totp(self):
+        challenge = self.challenge("9000000004")
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, {"mobile": "9000000004",
+                "challenge_id": challenge, "otp": "246810"})
+        # Failed MFA does not consume the OTP challenge.
+        code = totp("JBSWY3DPEHPK3PXP", 1798632000)
+        result = a.verify_otp(self.db, {"mobile": "9000000004",
+            "challenge_id": challenge, "otp": "246810", "totp": code})
+        self.assertEqual(result["user"]["role"], "admin")
+
+    def test_unapproved_owner_is_denied(self):
+        challenge = self.challenge("9000000003")
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, {"mobile": "9000000003",
+                "challenge_id": challenge, "otp": "246810"})
+
+    def test_challenge_is_single_use(self):
+        challenge = self.challenge("9000000001")
+        payload = {"mobile": "9000000001", "challenge_id": challenge, "otp": "246810"}
+        a.verify_otp(self.db, payload)
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, payload)
+
+    def test_wrong_codes_are_limited(self):
+        challenge = self.challenge("9000000001")
+        payload = {"mobile": "9000000001", "challenge_id": challenge, "otp": "000000"}
+        for _ in range(5):
+            with self.assertRaises(s.ApiError):
+                a.verify_otp(self.db, payload)
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, {"mobile": "9000000001",
+                "challenge_id": challenge, "otp": "246810"})
+
+    def test_request_rate_limit(self):
+        for _ in range(3):
+            self.challenge("9000000001")
+        with self.assertRaises(s.ApiError):
+            self.challenge("9000000001")
+
+    def test_unknown_number_does_not_disclose_enrollment(self):
+        with self.assertRaises(s.ApiError) as ctx:
+            self.challenge("9000000099")
+        self.assertEqual(ctx.exception.status, 202)
+        self.assertNotIn("not registered", str(ctx.exception).lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
