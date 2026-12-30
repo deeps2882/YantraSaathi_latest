@@ -257,7 +257,7 @@ export default function App() {
     return <><Text style={styles.heading}>{t('registration')}</Text>
       <Text style={styles.note}>{t('privacyIntro')}</Text><Card>
         <Field label={t('name')} value={profile.name} onChangeText={v => changeProfile('name', v)} />
-        <Field label={t('mobile')} numeric value={profile.mobile} onChangeText={v => changeProfile('mobile', v)} />
+        <Text style={styles.body}>Verified mobile: {profile.mobile}</Text>
         <Field label={t('aadhaar')} numeric value={profile.aadhaar4} onChangeText={v => changeProfile('aadhaar4', v)} />
         <Field label={t('address')} multiline value={profile.address} onChangeText={v => changeProfile('address', v)} />
         <Field label={t('pinCode')} numeric value={profile.pin} onChangeText={v => changeProfile('pin', v)} />
