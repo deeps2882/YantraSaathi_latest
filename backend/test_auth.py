@@ -34,7 +34,7 @@ class StagingAuthTests(unittest.TestCase):
             "YS_AUTH_PEPPER": "p" * 48,
             "YS_STAGING_OTP": "246810",
             "YS_EXPOSE_TEST_OTP": "1",
-            "YS_ADMIN_TOTP_SECRET": "JBSWY3DPEHPK3PXP",
+            "YS_ADMIN_TOTP_SECRETS_JSON": json.dumps({"9000000004": "JBSWY3DPEHPK3PXP"}),
             "YS_STAGING_ACCOUNTS_JSON": json.dumps({
                 "9000000001": {"role": "customer", "name": "Staging Farmer"},
                 "9000000002": {"role": "owner", "name": "Staging Owner", "approved": True},
@@ -72,7 +72,7 @@ class StagingAuthTests(unittest.TestCase):
             a.verify_otp(self.db, {"mobile": "9000000004",
                 "challenge_id": challenge, "otp": "246810"})
         # Failed MFA does not consume the OTP challenge.
-        code = totp("JBSWY3DPEHPK3PXP", 1798632000)
+        code = totp("JBSWY3DPEHPK3PXP", s.now().timestamp())
         result = a.verify_otp(self.db, {"mobile": "9000000004",
             "challenge_id": challenge, "otp": "246810", "totp": code})
         self.assertEqual(result["user"]["role"], "admin")
