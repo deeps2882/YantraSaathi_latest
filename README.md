@@ -1,7 +1,6 @@
-# YantraSaathi — downloadable source prototype, v0.1.0
+# YantraSaathi — source prototype, v0.2.0
 
-**Status: demonstration source, not a production service and not a signed APK/AAB/IPA.**
-Use fictional data only. Do not publish this demo backend or shared-PIN sign-in to the Internet.
+**Status: security-hardening branch with test-only staging authentication. Not production-ready and not a signed APK/AAB/IPA.** Use fictional test accounts only. The staging OTP is fixed and is not delivered by SMS; this is not real phone verification.
 
 ## What is included
 
@@ -24,8 +23,9 @@ Reference data covers the five southern states plus Puducherry regions, Lakshadw
 - `mobile/eas.json` — three APK preview profiles and three store-build profiles.
 - `mobile/src/` — six-language dictionaries, machine catalogue and districts.
 - `mobile/assets/` — original placeholder icon and splash artwork.
-- `backend/server.py` — demonstration API; no Python package install required.
-- `backend/test_server.py` — repeatable domain/API-dispatch tests.
+- `backend/server.py` — Python API and domain logic; no Python package install required.
+- `backend/auth.py` — allow-listed staging test-code authentication and individual admin TOTP.
+- `backend/test_server.py`, `backend/test_auth.py` — domain and staging-auth security tests.
 - `backend/data/` — editable machine and district reference data.
 - `setup-mobile.mjs` — creates a compatible official current Expo scaffold on your computer, then installs required Expo modules without replacing this UI.
 - `docs/` — setup/build detail, API guide, pricing CSV, assumptions, launch checklist and actual verification results.
@@ -55,6 +55,24 @@ For a trusted isolated LAN phone demonstration, set `YS_HOST=0.0.0.0` and allow 
 
 SQLite file: `backend/yantrasaathi-demo.sqlite3`. Stop the server before backing it up or resetting it. Remove the database plus `-wal` and `-shm` companions only if you intentionally want to discard all test data and restore the seeds on next start.
 
+## Staging authentication (current mobile sign-in)
+
+The mobile app no longer asks users to choose a role or enter the shared demo PIN. The server assigns each role from `YS_STAGING_ACCOUNTS_JSON`.
+
+Set these variables in the backend service (Render Environment), not in the mobile app:
+
+- `YS_AUTH_MODE=staging`
+- `YS_AUTH_PEPPER` — a random secret of at least 32 characters.
+- `YS_STAGING_OTP` — a six-digit test code. Give it to internal testers out-of-band; the API never returns it and no SMS is sent.
+- `YS_STAGING_ACCOUNTS_JSON` — allow-listed test mobile numbers mapped to `customer`, `owner`, or `admin`. Owners need `"approved":true`.
+- `YS_ADMIN_TOTP_SECRETS_JSON` — a separate Base32 authenticator secret for each admin mobile.
+
+See `backend/.env.example` for the JSON shape and `docs/API.md` for the endpoints and controls. OTP requests are limited to three per mobile per 15 minutes, each challenge expires in five minutes, verification is limited to five attempts, and a successful challenge is single-use. Admin sign-in additionally requires a time-based authenticator code with replay prevention.
+
+**Important:** this is controlled test authentication, not a production OTP service. Render web services are internet-reachable by default. Do not enter real user data, invite the public, or treat the fixed test code as proof of phone ownership. Before real users, integrate a real SMS/identity provider, recovery and phone-change verification, generic abuse controls, a production database, and a hardened API service. Never set `YS_AUTH_MODE=demo` on a hosted service.
+
+For the three mobile builds, set `EXPO_PUBLIC_API_URL` to the HTTPS staging API endpoint in the matching EAS environment. Each app variant must match the role assigned by the backend allow-list.
+
 ## 2. Initialize the mobile project on your computer
 
 Requires a Node.js LTS version compatible with the current Expo release, npm, Internet access, and Expo Go or a native development build. These dependencies are not bundled or installed in this source ZIP.
@@ -82,14 +100,15 @@ The setup script uses `create-expo-app@latest --template blank` on your machine 
 
 If setup fails, it prints the exact failed command and retains its temporary scaffold. Fix the reported environment/dependency issue before retrying. Setup will not overwrite an existing initialized `mobile/package.json`.
 
-## 3. Demonstrate all three roles
+## 3. Test all three roles
 
-Default development variant is `all`, which exposes the role selector at sign-in. Enter the server's test PIN.
+Use only mobile numbers listed in `YS_STAGING_ACCOUNTS_JSON`. The login screen accepts the enrolled test mobile and a fixed test code supplied out-of-band by the project administrator. It does not let the user select a role.
 
-- Leave the fictional-mobile field blank to use the shared seeded farmer or owner.
-- Enter a fictional Indian-format 10-digit mobile to create/reopen a separate customer or owner test account. This is **not OTP verification**. Anyone holding the shared test PIN can access these test identities; use no real details.
-- Admin always uses the single shared seeded admin account. In production this must become separately provisioned, MFA-protected administration.
-- New customer accounts must save a complete farmer profile before obtaining quotations. The seeded farmer starts with a sample profile.
+- Customer app: enroll the test mobile with role `customer`.
+- Owner app: enroll a different test mobile with role `owner` and set `approved:true`.
+- Admin app: enroll a separate test mobile with role `admin`, and provision that mobile's own authenticator secret in `YS_ADMIN_TOTP_SECRETS_JSON`. Admins enter both the test code and current authenticator code.
+- A role mismatch between the signed app variant and server-assigned role is rejected.
+- Customer test accounts must save a complete farmer profile before obtaining quotations.
 
 Demo flow:
 
