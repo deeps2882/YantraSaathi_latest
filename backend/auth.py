@@ -27,7 +27,7 @@ def _accounts():
     check(isinstance(accounts, dict), "Staging account configuration is invalid", 503)
     normalized = {}
     for mobile, account in accounts.items():
-        check(isinstance(mobile, str) and re.fullmatch(r"[6-9]\\d{9}", mobile),
+        check(isinstance(mobile, str) and re.fullmatch(r"[6-9]\d{9}", mobile),
               "Staging account configuration is invalid", 503)
         check(isinstance(account, dict), "Staging account configuration is invalid", 503)
         role = account.get("role")
@@ -41,7 +41,7 @@ def _accounts():
 
 
 def _totp_valid(secret, supplied, at=None):
-    if not secret or not isinstance(supplied, str) or not re.fullmatch(r"\\d{6}", supplied):
+    if not secret or not isinstance(supplied, str) or not re.fullmatch(r"\d{6}", supplied):
         return False
     try:
         key = base64.b32decode(secret.upper() + "=" * ((8 - len(secret) % 8) % 8))
@@ -61,7 +61,7 @@ def _totp_valid(secret, supplied, at=None):
 def request_otp(db, data):
     check(os.environ.get("YS_AUTH_MODE") == "staging", "Staging authentication is disabled", 503)
     mobile = data.get("mobile", "")
-    check(isinstance(mobile, str) and re.fullmatch(r"[6-9]\\d{9}", mobile),
+    check(isinstance(mobile, str) and re.fullmatch(r"[6-9]\d{9}", mobile),
           "Enter a valid 10-digit mobile number")
     account = _accounts().get(mobile)
     # Do not reveal whether a phone number is registered.
@@ -96,7 +96,7 @@ def verify_otp(db, data):
     mobile = data.get("mobile", "")
     check(isinstance(challenge_id, str) and 10 <= len(challenge_id) <= 100,
           "Invalid or expired sign-in challenge", 401)
-    check(isinstance(otp, str) and re.fullmatch(r"\\d{6}", otp),
+    check(isinstance(otp, str) and re.fullmatch(r"\d{6}", otp),
           "Invalid or expired sign-in challenge", 401)
     row = db.execute("SELECT * FROM auth_challenges WHERE id=? AND mobile=?",
                      (challenge_id, mobile)).fetchone()
