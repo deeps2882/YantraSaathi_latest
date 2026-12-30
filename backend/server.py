@@ -1,5 +1,5 @@
-"""YantraSaathi demonstration API. Python 3.10+, standard library only.
-NOT production authentication. Never expose this demo to the public Internet.
+"""YantraSaathi prototype API. Python 3.10+, standard library only.
+Staging authentication is test-only and is not approved for production use.
 """
 import datetime as dt
 import hashlib
@@ -494,7 +494,7 @@ def route(db,method,path,data,token='',pin=''):
     raise ApiError('Endpoint not found',404)
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='YantraSaathiDemo/0.1'
+    server_version='YantraSaathiAPI/0.2'
 
     def log_message(self,*args):
         # Do not log names, tokens, phone numbers, query strings or form payloads.
@@ -507,6 +507,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('X-Frame-Options','DENY')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Content-Security-Policy',"default-src 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -559,12 +562,23 @@ if __name__=='__main__':
         check(len(os.environ.get('YS_AUTH_PEPPER',''))>=32,'Set a random YS_AUTH_PEPPER of at least 32 characters')
         check(bool(os.environ.get('YS_STAGING_OTP')),'Set YS_STAGING_OTP for allow-listed staging accounts')
         check(bool(os.environ.get('YS_STAGING_ACCOUNTS_JSON')),'Configure YS_STAGING_ACCOUNTS_JSON')
+        from auth import _accounts
+        staging_accounts = _accounts()
+        check(bool(staging_accounts),'At least one staging account must be configured',503)
+        admin_mobiles = [m for m,a in staging_accounts.items() if a['role']=='admin']
+        if admin_mobiles:
+            try:
+                admin_secrets = json.loads(os.environ.get('YS_ADMIN_TOTP_SECRETS_JSON','{}'))
+            except json.JSONDecodeError:
+                raise ApiError('Administrator MFA configuration is invalid',503)
+            check(all(admin_secrets.get(m) for m in admin_mobiles),
+                  'Configure an individual TOTP secret for every staging admin',503)
     initialize()
     host=os.environ.get('YS_HOST','0.0.0.0' if os.environ.get('RENDER') else '127.0.0.1')
     port=int(os.environ.get('PORT',os.environ.get('YS_PORT','8080')))
     server=ThreadingHTTPServer((host,port),Handler)
     server.daemon_threads=True
-    print(f'YantraSaathi DEMO API on {host}:{port}; trusted test network only. Ctrl+C to stop.')
+    print(f'YantraSaathi {mode.upper()} API on {host}:{port}; test accounts only. Ctrl+C to stop.')
     try:
         server.serve_forever()
     except KeyboardInterrupt:
