@@ -26,7 +26,8 @@ except ImportError:
 
 ApiError = _server.ApiError
 audit = _server.audit
-now = _server.now
+def now():
+    return _server.now()
 public_user = _server.public_user
 check = _server.check
 
@@ -78,8 +79,10 @@ def request_otp(db, data):
           "Enter a valid 10-digit mobile number")
     account = _accounts().get(mobile)
     # Do not reveal whether a phone number is registered.
-    check(account is not None, "If this number is enrolled for staging, a test code is available", 202)
-    check(os.environ.get("YS_STAGING_OTP"), "Staging OTP is not configured", 503)
+    if account is None:
+        return {"message": "If this number is enrolled for staging, a test code is available"}
+    otp_config = os.environ.get("YS_STAGING_OTP", "")
+    check(re.fullmatch(r"\d{6}", otp_config), "Staging test code must be exactly six digits", 503)
     cutoff = (now() - dt.timedelta(minutes=15)).isoformat()
     db.execute("DELETE FROM auth_challenges WHERE created<?", ((now() - dt.timedelta(days=1)).isoformat(),))
     count = db.execute("SELECT COUNT(*) FROM auth_challenges WHERE mobile=? AND created>?",
