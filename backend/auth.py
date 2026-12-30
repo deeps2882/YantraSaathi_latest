@@ -45,10 +45,13 @@ def _accounts():
         check(isinstance(account, dict), "Staging account configuration is invalid", 503)
         role = account.get("role")
         check(role in ("customer", "owner", "admin"), "Staging account role is invalid", 503)
+        approved = account.get("approved", False)
+        check(role != "owner" or isinstance(approved, bool),
+              "Owner approval must be an explicit boolean", 503)
         normalized[mobile] = {
             "role": role,
             "name": str(account.get("name") or ("Staging " + role))[:100],
-            "approved": bool(account.get("approved", False)) if role == "owner" else True,
+            "approved": approved if role == "owner" else True,
         }
     return normalized
 
