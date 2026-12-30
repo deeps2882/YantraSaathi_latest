@@ -53,23 +53,23 @@ def _accounts():
     return normalized
 
 
-def _totp_valid(secret, supplied, at=None):
+def _totp_counter(secret, supplied, at=None):
     if not secret or not isinstance(supplied, str) or not re.fullmatch(r"\d{6}", supplied):
-        return False
+        return None
     try:
         key = base64.b32decode(secret.upper() + "=" * ((8 - len(secret) % 8) % 8))
     except Exception:
-        return False
+        return None
     counter = int((at if at is not None else now().timestamp()) // 30)
     for offset in (-1, 0, 1):
-        msg = struct.pack(">Q", counter + offset)
+        candidate = counter + offset
+        msg = struct.pack(">Q", candidate)
         digest = hmac.new(key, msg, hashlib.sha1).digest()
         index = digest[-1] & 0x0F
         value = (struct.unpack(">I", digest[index:index + 4])[0] & 0x7fffffff) % 1000000
         if hmac.compare_digest(f"{value:06d}", supplied):
-            return True
-    return False
-
+            return candidate
+    return None
 
 def request_otp(db, data):
     check(os.environ.get("YS_AUTH_MODE") == "staging", "Staging authentication is disabled", 503)
@@ -81,6 +81,7 @@ def request_otp(db, data):
     check(account is not None, "If this number is enrolled for staging, a test code is available", 202)
     check(os.environ.get("YS_STAGING_OTP"), "Staging OTP is not configured", 503)
     cutoff = (now() - dt.timedelta(minutes=15)).isoformat()
+    db.execute("DELETE FROM auth_challenges WHERE created<?", ((now() - dt.timedelta(days=1)).isoformat(),))
     count = db.execute("SELECT COUNT(*) FROM auth_challenges WHERE mobile=? AND created>?",
                        (mobile, cutoff)).fetchone()[0]
     check(count < 3, "Too many code requests. Try again later.", 429)
@@ -135,8 +136,13 @@ def verify_otp(db, data):
         except json.JSONDecodeError:
             raise ApiError("Administrator MFA configuration is invalid", 503)
         check(isinstance(admin_secrets, dict), "Administrator MFA configuration is invalid", 503)
-        check(_totp_valid(admin_secrets.get(mobile, ""), data.get("totp", "")),
-              "Administrator MFA code is required or invalid", 401)
+        counter = _totp_counter(admin_secrets.get(mobile, ""), data.get("totp", ""))
+        check(counter is not None, "Administrator MFA code is required or invalid", 401)
+        try:
+            db.execute("INSERT INTO admin_totp_uses(user_id,counter,used) VALUES(?,?,?)",
+                       ("staging-" + mobile, counter, now().isoformat()))
+        except Exception:
+            raise ApiError("Administrator MFA code has already been used", 401)
     db.execute("UPDATE auth_challenges SET consumed=1 WHERE id=?", (challenge_id,))
     uid = "staging-" + mobile
     db.execute("""INSERT INTO users(id,role,name,mobile,profile,deleted)
