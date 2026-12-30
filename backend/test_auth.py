@@ -107,10 +107,26 @@ class StagingAuthTests(unittest.TestCase):
             self.challenge("9000000001")
 
     def test_unknown_number_does_not_disclose_enrollment(self):
-        with self.assertRaises(s.ApiError) as ctx:
-            self.challenge("9000000099")
-        self.assertEqual(ctx.exception.status, 202)
-        self.assertNotIn("not registered", str(ctx.exception).lower())
+        result = a.request_otp(self.db, {"mobile": "9000000099"})
+        self.assertNotIn("challenge_id", result)
+        self.assertIn("If this number is enrolled", result["message"])
+
+    def test_expired_challenge_is_rejected(self):
+        challenge = self.challenge("9000000001")
+        s.now = lambda: dt.datetime(2026, 12, 30, 12, 6, tzinfo=s.IST)
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, {"mobile": "9000000001",
+                "challenge_id": challenge, "otp": "246810"})
+
+    def test_admin_totp_cannot_be_replayed(self):
+        code = totp("JBSWY3DPEHPK3PXP", s.now().timestamp())
+        first = self.challenge("9000000004")
+        a.verify_otp(self.db, {"mobile": "9000000004",
+            "challenge_id": first, "otp": "246810", "totp": code})
+        second = self.challenge("9000000004")
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, {"mobile": "9000000004",
+                "challenge_id": second, "otp": "246810", "totp": code})
 
 
 if __name__ == "__main__":
