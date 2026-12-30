@@ -64,9 +64,10 @@ export default function App() {
   const [lang, setLang] = useState('en');
   const t = key => translations[lang]?.[key] || translations.en[key] || key;
   const [base, setBase] = useState(DEFAULT_API);
-  const [pin, setPin] = useState('');
   const [loginMobile, setLoginMobile] = useState('');
-  const [role, setRole] = useState(VARIANT === 'all' ? 'customer' : VARIANT);
+  const [otp, setOtp] = useState('');
+  const [totp, setTotp] = useState('');
+  const [challenge, setChallenge] = useState('');
   const [token, setToken] = useState('');
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState('home');
@@ -142,7 +143,7 @@ export default function App() {
         const me = await api('/me');
         if (VARIANT !== 'all' && me.role !== VARIANT) throw new Error(t('wrongRole'));
         if (cancelled) return;
-        setUser(me); setRole(me.role);
+        setUser(me);
         setProfile({ ...freshProfile(), ...me.profile, name: me.name, mobile: me.mobile });
         await refresh(me);
       } catch (e) {
@@ -152,11 +153,18 @@ export default function App() {
     })();
     return () => { cancelled = true; };
   }, [token, booting]);
+  async function requestOtp() {
+    const result = await api('/auth/request-otp', 'POST', { mobile: loginMobile }, '');
+    setChallenge(result.challenge_id);
+    setOtp(result.test_otp || '');
+    Alert.alert('Staging sign-in', result.message || 'Enter the test code for this enrolled account.');
+  }
   async function signIn() {
-    const result = await api('/demo/login', 'POST', { role, pin, mobile: role === 'admin' ? '' : loginMobile }, '');
+    const result = await api('/auth/verify-otp', 'POST',
+      { mobile: loginMobile, challenge_id: challenge, otp, ...(totp ? { totp } : {}) }, '');
     await SecureStore.setItemAsync(BASE_KEY, base);
     await SecureStore.setItemAsync(TOKEN_KEY, result.token);
-    setPin(''); setToken(result.token); setTab('home');
+    setOtp(''); setTotp(''); setChallenge(''); setToken(result.token); setTab('home');
   }
   async function logout() {
     try { await api('/logout', 'POST', {}); } finally {
@@ -446,11 +454,18 @@ export default function App() {
         <Text style={styles.heading}>{t('signIn')}</Text>
         <Text style={styles.note}>{t('demoLoginNote')}</Text>
         <Field label={t('apiUrl')} value={base} onChangeText={setBase} />
-        {VARIANT === 'all' && <Select t={t} label={t('role')} value={role}
-          choices={['customer','owner','admin'].map(v => ({ value: v, label: t(v) }))} onChange={setRole} />}
-        {role !== 'admin' && <Field label={t('demoMobile')} numeric value={loginMobile} onChangeText={setLoginMobile} />}
-        <Field label={t('demoPin')} secret value={pin} onChangeText={setPin} />
-        <Button title={t('signIn')} disabled={busy} onPress={() => run(signIn)} />
+        <Field label="Registered staging mobile number" numeric value={loginMobile} onChangeText={v => {
+          setLoginMobile(v); setChallenge(''); setOtp(''); setTotp('');
+        }} />
+        {!challenge ? <Button title="Request staging test code" disabled={busy || loginMobile.length !== 10}
+          onPress={() => run(requestOtp)} /> : <>
+          <Text style={styles.note}>Test accounts only. The server determines your role; it cannot be selected in the app.</Text>
+          <Field label="One-time test code" numeric secret value={otp} onChangeText={setOtp} />
+          <Field label="Admin authenticator code (admins only)" numeric secret value={totp} onChangeText={setTotp} />
+          <Button title={t('signIn')} disabled={busy || otp.length !== 6}
+            onPress={() => run(signIn)} />
+          <Button secondary title="Request a new code" disabled={busy} onPress={() => run(requestOtp)} />
+        </>}
         <Button secondary title={t('help')} onPress={() => setTab(tab === 'help' ? 'home' : 'help')} />
         {tab === 'help' && renderHelp()}
       </Card> : <>
