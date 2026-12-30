@@ -1,18 +1,17 @@
 # Actual verification report
 
-Source version: 0.1.0.
+Source version: 0.2.0 (security-hardening branch).
 
-- Python syntax: `py_compile` passed for server.py and test_server.py.
-- Domain/API-dispatch suite: 38 tests run, 37 passed, 1 skipped, no failures or errors.
-- The simultaneous-booking test was skipped because this workspace cannot start new threads. **Concurrent HTTP booking behaviour is not verified.**
-- Separate SQLite write-lock and sequential overlapping/adjacent-slot checks passed.
-- All delivered JSON parsed; all statically referenced UI translation keys exist in all six dictionaries, with matching key sets.
-- Final ZIP integrity check is recorded by the packaging step.
+- GitHub Actions backend security/domain test workflow completed successfully on 2026-12-30.
+- Python unit test suite: **47 tests run, all passed** (including staging OTP challenge expiry, request throttling, failed-attempt limits, single-use challenges, server-assigned roles, owner approval, admin TOTP and TOTP replay prevention).
+- Existing domain checks continue to cover booking idempotency, overlap prevention, role restrictions, profile validation, session expiry/revocation, pricing and account deletion.
+- The workflow runs `python -m unittest discover -s . -p "test_*.py" -v` from the backend directory.
+- This does not prove production security or deployment readiness. Staging uses a fixed shared test code and no SMS is sent.
 
 ## Not verified
 
-No Node/npm dependency resolution, JavaScript/JSX compilation, Expo bundling, HTTP transport/server startup, Android/iOS native build, device testing, foreground location integration, SecureStore integration, deep-link integration, store submission, production hosting, current-market-price verification, complete district reconciliation or native-speaker translation review was performed.
+No mobile JavaScript/JSX compilation, Expo bundling, EAS APK/AAB build, Android/iOS device testing, HTTP transport integration, full server startup/deployment on Render, concurrency load testing, PostgreSQL migration, backup/restore, penetration testing, real SMS delivery, production account recovery, or production identity verification has been performed.
 
-The backend uses local domain tests with temporary SQLite databases, not network integration tests. No APK, AAB, IPA, signing key or certificate is included.
+The backend remains a Python standard-library HTTP server with SQLite. The staging code is for controlled test accounts only. Render services are internet-reachable by default; do not invite public users or enter real personal data. No APK, AAB, IPA, signing key or certificate is included in this branch.
 
-Run the included full test suite on a normal workstation and test both signed native platforms before considering any release. Review PRODUCTION_CHECKLIST.md first.
+Before release, complete the remaining items in `PRODUCTION_CHECKLIST.md`, replace the fixed test code with a real identity provider, migrate to a hardened API service and durable database, and perform independent security review and end-to-end mobile testing.
