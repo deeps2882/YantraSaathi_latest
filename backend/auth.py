@@ -11,7 +11,6 @@ import json
 import os
 import secrets
 import struct
-import time
 import datetime as dt
 import re
 
@@ -99,11 +98,8 @@ def request_otp(db, data):
         VALUES(?,?,?,?,?,0,0)""",
         (challenge_id, mobile, digest, now().isoformat(),
          (now() + dt.timedelta(minutes=5)).isoformat()))
-    result = {"challenge_id": challenge_id, "expires_in_seconds": 300,
-              "message": "Staging test code issued to an enrolled test account"}
-    if os.environ.get("YS_EXPOSE_TEST_OTP") == "1":
-        result["test_otp"] = otp
-    return result
+    return {"challenge_id": challenge_id, "expires_in_seconds": 300,
+            "message": "Enter the staging test code provided to your test team"}
 
 
 def verify_otp(db, data):
