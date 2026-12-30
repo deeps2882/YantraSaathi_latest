@@ -560,7 +560,7 @@ if __name__=='__main__':
         check(bool(os.environ.get('YS_DEMO_PIN')),'Set YS_DEMO_PIN before starting legacy demo mode')
     else:
         check(len(os.environ.get('YS_AUTH_PEPPER',''))>=32,'Set a random YS_AUTH_PEPPER of at least 32 characters')
-        check(bool(re.fullmatch(r'\\d{6}',os.environ.get('YS_STAGING_OTP',''))),
+        check(bool(re.fullmatch(r'\d{6}',os.environ.get('YS_STAGING_OTP',''))),
               'Set a six-digit YS_STAGING_OTP for allow-listed staging accounts')
         check(bool(os.environ.get('YS_STAGING_ACCOUNTS_JSON')),'Configure YS_STAGING_ACCOUNTS_JSON')
         from auth import _accounts
