@@ -129,8 +129,9 @@ def require_role(user, *roles):
 def authenticate(db, token):
     hashed = hashlib.sha256(token.encode()).hexdigest()
     user = db.execute('''SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
-       WHERE s.token_hash=? AND s.expires>? AND u.deleted=0''',
-       (hashed, now().isoformat())).fetchone()
+       WHERE s.token_hash=? AND s.expires>? AND u.deleted=0
+         AND (?!='staging' OR u.id NOT LIKE 'demo-%')''',
+       (hashed, now().isoformat(), os.environ.get('YS_AUTH_MODE','demo'))).fetchone()
     check(user is not None, 'Please sign in again', 401)
     return dict(user)
 
