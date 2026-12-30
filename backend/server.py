@@ -75,6 +75,11 @@ def initialize():
       deleted INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS sessions(
       token_hash TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), expires TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS auth_challenges(
+      id TEXT PRIMARY KEY, mobile TEXT NOT NULL, otp_hash TEXT NOT NULL,
+      created TEXT NOT NULL, expires TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+      consumed INTEGER NOT NULL DEFAULT 0);
+    CREATE INDEX IF NOT EXISTS auth_challenge_mobile ON auth_challenges(mobile,created);
     CREATE TABLE IF NOT EXISTS machines(
       id TEXT PRIMARY KEY, owner_id TEXT REFERENCES users(id), type TEXT NOT NULL,
       title TEXT NOT NULL, centre TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
@@ -444,7 +449,15 @@ def delete_account(db,user):
 def route(db,method,path,data,token='',pin=''):
     if method=='GET' and path=='/health':
         return {'ok':True,'mode':'DEMO ONLY','version':'0.1.0'}
+    if method=='POST' and path=='/auth/request-otp':
+        from auth import request_otp
+        return request_otp(db,data)
+    if method=='POST' and path=='/auth/verify-otp':
+        from auth import verify_otp
+        return verify_otp(db,data)
     if method=='POST' and path=='/demo/login':
+        check(os.environ.get('YS_AUTH_MODE')=='demo' and os.environ.get('YS_DEMO_PIN'),
+              'Legacy demo authentication is disabled', 404)
         return login(db,data,pin)
     user=authenticate(db,token)
     if path=='/me' and method=='GET':
@@ -534,10 +547,17 @@ class Handler(BaseHTTPRequestHandler):
     do_DELETE=handle_request
 
 if __name__=='__main__':
-    check(bool(os.environ.get('YS_DEMO_PIN')),'Set a strong YS_DEMO_PIN before starting the demo')
+    mode=os.environ.get('YS_AUTH_MODE','demo')
+    check(mode in ('demo','staging'),'Set YS_AUTH_MODE to demo or staging')
+    if mode=='demo':
+        check(bool(os.environ.get('YS_DEMO_PIN')),'Set YS_DEMO_PIN before starting legacy demo mode')
+    else:
+        check(len(os.environ.get('YS_AUTH_PEPPER',''))>=32,'Set a random YS_AUTH_PEPPER of at least 32 characters')
+        check(bool(os.environ.get('YS_STAGING_OTP')),'Set YS_STAGING_OTP for allow-listed staging accounts')
+        check(bool(os.environ.get('YS_STAGING_ACCOUNTS_JSON')),'Configure YS_STAGING_ACCOUNTS_JSON')
     initialize()
-    host=os.environ.get('YS_HOST','127.0.0.1')
-    port=int(os.environ.get('YS_PORT','8080'))
+    host=os.environ.get('YS_HOST','0.0.0.0' if os.environ.get('RENDER') else '127.0.0.1')
+    port=int(os.environ.get('PORT',os.environ.get('YS_PORT','8080')))
     server=ThreadingHTTPServer((host,port),Handler)
     server.daemon_threads=True
     print(f'YantraSaathi DEMO API on {host}:{port}; trusted test network only. Ctrl+C to stop.')
