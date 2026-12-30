@@ -1,0 +1,16 @@
+{
+  "tests_run": 38,
+  "passed": 37,
+  "skipped": 1,
+  "failures": 0,
+  "errors": 0,
+  "skip_reasons": [
+    "Workspace cannot start new threads; concurrency not verified"
+  ],
+  "python_compile": true,
+  "mobile_js_native_build": "NOT RUN: no npm, JSX compilation or native build executed",
+  "http_transport_tests": "NOT RUN",
+  "translations": "189 keys per locale; key coverage checked, native-speaker QA not performed",
+  "districts": "editable offline reference, not a certified live LGD feed",
+  "pricing": "historical benchmarks and explicit unverified planning assumptions"
+}

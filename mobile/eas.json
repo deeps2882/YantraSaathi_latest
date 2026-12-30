@@ -1,0 +1,12 @@
+{
+  "cli": { "version": ">= 16.0.0" },
+  "build": {
+    "customer-apk": { "environment": "preview", "distribution": "internal", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_APP_VARIANT": "customer" } },
+    "owner-apk": { "environment": "preview", "distribution": "internal", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_APP_VARIANT": "owner" } },
+    "admin-apk": { "environment": "preview", "distribution": "internal", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_APP_VARIANT": "admin" } },
+    "customer-store": { "environment": "production", "android": { "buildType": "app-bundle" }, "env": { "EXPO_PUBLIC_APP_VARIANT": "customer" } },
+    "owner-store": { "environment": "production", "android": { "buildType": "app-bundle" }, "env": { "EXPO_PUBLIC_APP_VARIANT": "owner" } },
+    "admin-store": { "environment": "production", "android": { "buildType": "app-bundle" }, "env": { "EXPO_PUBLIC_APP_VARIANT": "admin" } }
+  },
+  "submit": { "production": {} }
+}

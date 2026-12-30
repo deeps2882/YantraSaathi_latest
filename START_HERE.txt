@@ -1,0 +1,29 @@
+YANTRASAATHI — SOURCE PROTOTYPE
+
+This ZIP contains source code, NOT signed Android/iOS binaries.
+Do not upload the ZIP or JavaScript source directly to an app store.
+
+Open README.md first.
+
+Quick developer path:
+1. Install a compatible Node.js LTS version and Python 3.10+ on your computer.
+2. Set YS_DEMO_PIN in your shell and run: python backend/server.py
+3. In another terminal run: node setup-mobile.mjs
+4. Configure mobile/.env from mobile/.env.example.
+5. cd mobile
+6. npx expo-doctor
+7. npx expo start
+
+Default development app has a role selector for farmer, machine owner and admin.
+Separate Android/iOS app variants and build profiles are supplied.
+
+Use fictional information only. Shared-PIN sign-in is for a trusted test demo,
+not public users. Production OTP authentication, payments, verified supply,
+hosting, privacy/operational work and native builds remain to be completed.
+
+Six-language screen text and 31 equipment types are included.
+Pricing is explicitly sample/historical; obtain current local owner quotations.
+Support number/email are configured exactly as supplied by the requester.
+
+See docs/BUILD_AND_RELEASE.md for APK, AAB and iOS build steps.
+See docs/verification.json and docs/backend-test-results.txt for actual checks.

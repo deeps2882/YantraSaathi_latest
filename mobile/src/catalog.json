@@ -1,0 +1,250 @@
+[
+  {
+    "id": "tractor",
+    "name": "Tractor",
+    "hourly_inr": 800,
+    "basis": "Planning estimate for tractor service; agree operator, fuel, horsepower and implements locally.",
+    "category": "Power and traction",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "power_tiller",
+    "name": "Power tiller",
+    "hourly_inr": 450,
+    "basis": "Planning estimate for a powered tiller service; fuel and operator terms need confirmation.",
+    "category": "Soil preparation",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "plough",
+    "name": "Plough",
+    "hourly_inr": 700,
+    "basis": "2024 Karnataka study benchmark: disc plough INR 650 CHSC / 700 local per hour; not a current tariff. Confirm tractor inclusion.",
+    "category": "Soil preparation",
+    "rate_status": "2024 historical benchmark; not current"
+  },
+  {
+    "id": "harrow",
+    "name": "Harrow",
+    "hourly_inr": 700,
+    "basis": "Planning estimate for harrowing service; clarify tractor inclusion rather than double charging.",
+    "category": "Soil preparation",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "rotavator",
+    "name": "Rotavator",
+    "hourly_inr": 1100,
+    "basis": "2024 Karnataka study: 42-blade rotovator INR 1000 CHSC / 1100 local per hour. Confirm tractor, fuel and operator inclusion.",
+    "category": "Soil preparation",
+    "rate_status": "2024 historical benchmark; not current"
+  },
+  {
+    "id": "leveler",
+    "name": "Land leveler",
+    "hourly_inr": 700,
+    "basis": "2024 Karnataka study: leveller blade INR 650 CHSC / 700 local per hour; not a current tariff.",
+    "category": "Soil preparation",
+    "rate_status": "2024 historical benchmark; not current"
+  },
+  {
+    "id": "ridger",
+    "name": "Ridger / bund former",
+    "hourly_inr": 600,
+    "basis": "2024 Karnataka study: bund former INR 500 CHSC / 600 local per hour; confirm service bundle.",
+    "category": "Soil preparation",
+    "rate_status": "2024 historical benchmark; not current"
+  },
+  {
+    "id": "seed_drill",
+    "name": "Seed drill",
+    "hourly_inr": 800,
+    "basis": "2024 Karnataka study: seed drill INR 700 CHSC / 800 local per hour. Seeds excluded.",
+    "category": "Planting and sowing",
+    "rate_status": "2024 historical benchmark; not current"
+  },
+  {
+    "id": "planter",
+    "name": "Planter",
+    "hourly_inr": 900,
+    "basis": "Planning estimate for row crop planting service; seeds and consumables excluded.",
+    "category": "Planting and sowing",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "transplanter",
+    "name": "Paddy transplanter",
+    "hourly_inr": 1500,
+    "basis": "Planning estimate; nursery, seedlings and plot access must be arranged separately.",
+    "category": "Planting and sowing",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "water_pump",
+    "name": "Water pump",
+    "hourly_inr": 150,
+    "basis": "Planning estimate for a portable pump; water source, hoses, power and fuel terms are separate.",
+    "category": "Irrigation",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "drip",
+    "name": "Portable drip kit",
+    "hourly_inr": 100,
+    "basis": "Illustrative hourly equivalent only for a portable demonstration kit; permanent installations are not hourly rentals.",
+    "category": "Irrigation",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "sprinkler",
+    "name": "Portable sprinkler system",
+    "hourly_inr": 150,
+    "basis": "Illustrative portable-set hire estimate; pump and water source not assumed included.",
+    "category": "Irrigation",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "weeder",
+    "name": "Weeder / intercultivator",
+    "hourly_inr": 350,
+    "basis": "Planning estimate for powered weeding service; crop spacing and operator terms need confirmation.",
+    "category": "Crop care",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "spreader",
+    "name": "Fertilizer / manure spreader",
+    "hourly_inr": 750,
+    "basis": "Planning estimate for spreading service; fertilizer and manure excluded.",
+    "category": "Crop care",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "sprayer",
+    "name": "Sprayer",
+    "hourly_inr": 250,
+    "basis": "Planning estimate for motorized spraying service; chemicals, PPE and licensed application arrangements are separate.",
+    "category": "Crop care",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "combine",
+    "name": "Combine harvester",
+    "hourly_inr": 2000,
+    "basis": "2024 Karnataka study benchmark: INR 1500 CHSC / 2000 local per hour. Crop, season and transport can change charges substantially.",
+    "category": "Harvesting",
+    "rate_status": "2024 historical benchmark; not current"
+  },
+  {
+    "id": "reaper",
+    "name": "Reaper / mower",
+    "hourly_inr": 800,
+    "basis": "Planning estimate for a small reaper or mower; field conditions and fuel need agreement.",
+    "category": "Harvesting",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "specialty_harvester",
+    "name": "Specialty harvester",
+    "hourly_inr": 2500,
+    "basis": "Placeholder planning estimate, not a quote. Crop-specific machines require local owner quotations before launch.",
+    "category": "Harvesting",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "forage",
+    "name": "Forage / hay equipment",
+    "hourly_inr": 900,
+    "basis": "Planning estimate for fodder or hay service; choose the actual machine and output basis with the owner.",
+    "category": "Fodder and livestock",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "dairy",
+    "name": "Portable dairy equipment",
+    "hourly_inr": 200,
+    "basis": "Illustrative portable equipment hire estimate; sanitation, biosecurity and suitable operating procedures required.",
+    "category": "Fodder and livestock",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "thresher",
+    "name": "Thresher",
+    "hourly_inr": 1000,
+    "basis": "Planning estimate for threshing service; crop, feed rate and power arrangement need confirmation.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "sheller",
+    "name": "Sheller",
+    "hourly_inr": 600,
+    "basis": "Planning estimate for portable shelling service; actual capacity and product suitability must be agreed.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "cleaner",
+    "name": "Grain cleaner",
+    "hourly_inr": 300,
+    "basis": "Planning estimate for portable cleaning equipment; many providers charge by weight, not hour.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "dryer",
+    "name": "Mobile crop dryer",
+    "hourly_inr": 700,
+    "basis": "Illustrative hourly equivalent; fuel, moisture reduction, capacity and batch minimum need a separate quote.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "grader",
+    "name": "Crop grader",
+    "hourly_inr": 400,
+    "basis": "Planning estimate for portable grading equipment; weight-based commercial rates may be more suitable.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "storage",
+    "name": "Portable storage bins",
+    "hourly_inr": 100,
+    "basis": "Illustrative hourly equivalent only; real storage is usually quoted by capacity and duration. Not warehouse booking.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "hauling",
+    "name": "Farm trailer / hauling",
+    "hourly_inr": 500,
+    "basis": "Planning estimate; towing vehicle, distance, road legality, loading and transport charges must be confirmed.",
+    "category": "Post-harvest, storage and transport",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "digging",
+    "name": "Digging / soil hand tools",
+    "hourly_inr": 20,
+    "basis": "Illustrative hourly equivalent for a tool kit; local daily hire or refundable deposit may be more appropriate.",
+    "category": "Hand tools",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "pruning",
+    "name": "Cutting / pruning tools",
+    "hourly_inr": 30,
+    "basis": "Illustrative hourly equivalent for a hand-tool kit, not a powered chainsaw service; training and PPE required.",
+    "category": "Hand tools",
+    "rate_status": "Unverified planning assumption"
+  },
+  {
+    "id": "precision",
+    "name": "Guidance / monitoring kit",
+    "hourly_inr": 500,
+    "basis": "Placeholder planning estimate for a portable monitoring kit. No drone application, autonomous operation or live GPS tracking is implemented.",
+    "category": "Precision farming",
+    "rate_status": "Unverified planning assumption"
+  }
+]

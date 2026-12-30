@@ -1,0 +1,32 @@
+﻿Machine,Base INR/hour,Small <=5 acres INR/hour,Medium <=10 INR/hour,Large >10 INR/hour,Small priority discount INR/hour,Medium priority discount INR/hour,Large priority discount INR/hour,Rate provenance,Important qualifications
+Tractor,800,720.0,800,880.0,360.0,400.0,440.0,Unverified planning assumption,"Planning estimate for tractor service; agree operator, fuel, horsepower and implements locally."
+Power tiller,450,405.0,450,495.0,202.5,225.0,247.5,Unverified planning assumption,Planning estimate for a powered tiller service; fuel and operator terms need confirmation.
+Plough,700,630.0,700,770.0,315.0,350.0,385.0,2024 historical benchmark; not current,2024 Karnataka study benchmark: disc plough INR 650 CHSC / 700 local per hour; not a current tariff. Confirm tractor inclusion.
+Harrow,700,630.0,700,770.0,315.0,350.0,385.0,Unverified planning assumption,Planning estimate for harrowing service; clarify tractor inclusion rather than double charging.
+Rotavator,1100,990.0,1100,1210.0,495.0,550.0,605.0,2024 historical benchmark; not current,"2024 Karnataka study: 42-blade rotovator INR 1000 CHSC / 1100 local per hour. Confirm tractor, fuel and operator inclusion."
+Land leveler,700,630.0,700,770.0,315.0,350.0,385.0,2024 historical benchmark; not current,2024 Karnataka study: leveller blade INR 650 CHSC / 700 local per hour; not a current tariff.
+Ridger / bund former,600,540.0,600,660.0,270.0,300.0,330.0,2024 historical benchmark; not current,2024 Karnataka study: bund former INR 500 CHSC / 600 local per hour; confirm service bundle.
+Seed drill,800,720.0,800,880.0,360.0,400.0,440.0,2024 historical benchmark; not current,2024 Karnataka study: seed drill INR 700 CHSC / 800 local per hour. Seeds excluded.
+Planter,900,810.0,900,990.0,405.0,450.0,495.0,Unverified planning assumption,Planning estimate for row crop planting service; seeds and consumables excluded.
+Paddy transplanter,1500,1350.0,1500,1650.0,675.0,750.0,825.0,Unverified planning assumption,"Planning estimate; nursery, seedlings and plot access must be arranged separately."
+Water pump,150,135.0,150,165.0,67.5,75.0,82.5,Unverified planning assumption,"Planning estimate for a portable pump; water source, hoses, power and fuel terms are separate."
+Portable drip kit,100,90.0,100,110.0,45.0,50.0,55.0,Unverified planning assumption,Illustrative hourly equivalent only for a portable demonstration kit; permanent installations are not hourly rentals.
+Portable sprinkler system,150,135.0,150,165.0,67.5,75.0,82.5,Unverified planning assumption,Illustrative portable-set hire estimate; pump and water source not assumed included.
+Weeder / intercultivator,350,315.0,350,385.0,157.5,175.0,192.5,Unverified planning assumption,Planning estimate for powered weeding service; crop spacing and operator terms need confirmation.
+Fertilizer / manure spreader,750,675.0,750,825.0,337.5,375.0,412.5,Unverified planning assumption,Planning estimate for spreading service; fertilizer and manure excluded.
+Sprayer,250,225.0,250,275.0,112.5,125.0,137.5,Unverified planning assumption,"Planning estimate for motorized spraying service; chemicals, PPE and licensed application arrangements are separate."
+Combine harvester,2000,1800.0,2000,2200.0,900.0,1000.0,1100.0,2024 historical benchmark; not current,"2024 Karnataka study benchmark: INR 1500 CHSC / 2000 local per hour. Crop, season and transport can change charges substantially."
+Reaper / mower,800,720.0,800,880.0,360.0,400.0,440.0,Unverified planning assumption,Planning estimate for a small reaper or mower; field conditions and fuel need agreement.
+Specialty harvester,2500,2250.0,2500,2750.0,1125.0,1250.0,1375.0,Unverified planning assumption,"Placeholder planning estimate, not a quote. Crop-specific machines require local owner quotations before launch."
+Forage / hay equipment,900,810.0,900,990.0,405.0,450.0,495.0,Unverified planning assumption,Planning estimate for fodder or hay service; choose the actual machine and output basis with the owner.
+Portable dairy equipment,200,180.0,200,220.0,90.0,100.0,110.0,Unverified planning assumption,"Illustrative portable equipment hire estimate; sanitation, biosecurity and suitable operating procedures required."
+Thresher,1000,900.0,1000,1100.0,450.0,500.0,550.0,Unverified planning assumption,"Planning estimate for threshing service; crop, feed rate and power arrangement need confirmation."
+Sheller,600,540.0,600,660.0,270.0,300.0,330.0,Unverified planning assumption,Planning estimate for portable shelling service; actual capacity and product suitability must be agreed.
+Grain cleaner,300,270.0,300,330.0,135.0,150.0,165.0,Unverified planning assumption,"Planning estimate for portable cleaning equipment; many providers charge by weight, not hour."
+Mobile crop dryer,700,630.0,700,770.0,315.0,350.0,385.0,Unverified planning assumption,"Illustrative hourly equivalent; fuel, moisture reduction, capacity and batch minimum need a separate quote."
+Crop grader,400,360.0,400,440.0,180.0,200.0,220.0,Unverified planning assumption,Planning estimate for portable grading equipment; weight-based commercial rates may be more suitable.
+Portable storage bins,100,90.0,100,110.0,45.0,50.0,55.0,Unverified planning assumption,Illustrative hourly equivalent only; real storage is usually quoted by capacity and duration. Not warehouse booking.
+Farm trailer / hauling,500,450.0,500,550.0,225.0,250.0,275.0,Unverified planning assumption,"Planning estimate; towing vehicle, distance, road legality, loading and transport charges must be confirmed."
+Digging / soil hand tools,20,18.0,20,22.0,9.0,10.0,11.0,Unverified planning assumption,Illustrative hourly equivalent for a tool kit; local daily hire or refundable deposit may be more appropriate.
+Cutting / pruning tools,30,27.0,30,33.0,13.5,15.0,16.5,Unverified planning assumption,"Illustrative hourly equivalent for a hand-tool kit, not a powered chainsaw service; training and PPE required."
+Guidance / monitoring kit,500,450.0,500,550.0,225.0,250.0,275.0,Unverified planning assumption,"Placeholder planning estimate for a portable monitoring kit. No drone application, autonomous operation or live GPS tracking is implemented."

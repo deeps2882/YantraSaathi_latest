@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+.env
+.env.local
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.apk
+*.aab
+*.ipa
+__pycache__/
+mobile/app.json
+mobile/.git/
+build-tests.txt

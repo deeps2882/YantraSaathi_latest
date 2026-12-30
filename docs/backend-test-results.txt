@@ -1,0 +1,43 @@
+test_adjacent_slots_allowed (test_server.DomainTests.test_adjacent_slots_allowed) ... ok
+test_admin_stats_and_masking (test_server.DomainTests.test_admin_stats_and_masking) ... ok
+test_bad_hours (test_server.DomainTests.test_bad_hours) ... ok
+test_bad_pin (test_server.DomainTests.test_bad_pin) ... ok
+test_base_pricing_small (test_server.DomainTests.test_base_pricing_small) ... ok
+test_booking_and_idempotency (test_server.DomainTests.test_booking_and_idempotency) ... ok
+test_cancel_releases_slot (test_server.DomainTests.test_cancel_releases_slot) ... ok
+test_cannot_start_while_previous_machine_is_out (test_server.DomainTests.test_cannot_start_while_previous_machine_is_out) ... ok
+test_concurrent_booking_one_winner (test_server.DomainTests.test_concurrent_booking_one_winner) ... skipped 'Workspace cannot start new threads; concurrency not verified'
+test_consent_required (test_server.DomainTests.test_consent_required) ... ok
+test_customer_cannot_accept_or_complete (test_server.DomainTests.test_customer_cannot_accept_or_complete) ... ok
+test_date_outside_window (test_server.DomainTests.test_date_outside_window) ... ok
+test_delete_account_revokes_sessions (test_server.DomainTests.test_delete_account_revokes_sessions) ... ok
+test_delete_blocked_by_active_booking (test_server.DomainTests.test_delete_blocked_by_active_booking) ... ok
+test_disabled_login (test_server.DomainTests.test_disabled_login) ... ok
+test_discount_not_stacked_and_delivery_full (test_server.DomainTests.test_discount_not_stacked_and_delivery_full) ... ok
+test_distance_and_filter (test_server.DomainTests.test_distance_and_filter) ... ok
+test_district_must_match_state (test_server.DomainTests.test_district_must_match_state) ... ok
+test_fpo_discount (test_server.DomainTests.test_fpo_discount) ... ok
+test_full_aadhaar_rejected (test_server.DomainTests.test_full_aadhaar_rejected) ... ok
+test_in_use_conservatively_blocks_later_slots (test_server.DomainTests.test_in_use_conservatively_blocks_later_slots) ... ok
+test_login_and_auth (test_server.DomainTests.test_login_and_auth) ... ok
+test_logout_revokes (test_server.DomainTests.test_logout_revokes) ... ok
+test_machine_approval (test_server.DomainTests.test_machine_approval) ... ok
+test_medium_large_tiers (test_server.DomainTests.test_medium_large_tiers) ... ok
+test_multiple_demo_accounts (test_server.DomainTests.test_multiple_demo_accounts) ... ok
+test_overlap_rejected (test_server.DomainTests.test_overlap_rejected) ... ok
+test_owner_cannot_write_customer_profile (test_server.DomainTests.test_owner_cannot_write_customer_profile) ... ok
+test_owner_return_workflow_and_single_rating (test_server.DomainTests.test_owner_return_workflow_and_single_rating) ... ok
+test_past_today (test_server.DomainTests.test_past_today) ... ok
+test_policy_validation_and_authorization (test_server.DomainTests.test_policy_validation_and_authorization) ... ok
+test_price_change_must_requote (test_server.DomainTests.test_price_change_must_requote) ... ok
+test_private_bookings (test_server.DomainTests.test_private_bookings) ... ok
+test_profile_and_optional_data (test_server.DomainTests.test_profile_and_optional_data) ... ok
+test_seed_and_catalog (test_server.DomainTests.test_seed_and_catalog) ... ok
+test_session_expiry (test_server.DomainTests.test_session_expiry) ... ok
+test_sqlite_writer_lock (test_server.DomainTests.test_sqlite_writer_lock) ... ok
+test_window_end_boundary (test_server.DomainTests.test_window_end_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 3.855s
+
+OK (skipped=1)

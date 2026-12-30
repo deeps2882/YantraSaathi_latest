@@ -1,0 +1,142 @@
+{
+  "project": "YantraSaathi",
+  "version": "0.1.0",
+  "artifact_type": "source prototype, not a mobile binary",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 151,
+      "sha256": "b6a5cd13dc0b41eabe173f0850d849bb439d80fbfb44851154a83fa3dbf04048"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11177,
+      "sha256": "81b135de70588a0e016c1d602d219d8adcd7abba02e3eb5e08e0e0b2462c25f5"
+    },
+    {
+      "path": "START_HERE.txt",
+      "bytes": 1254,
+      "sha256": "2a979f67b191b10e6914f7c1f4510fb59e062424caac52c8ab324415f8ed2a4d"
+    },
+    {
+      "path": "backend/.env.example",
+      "bytes": 335,
+      "sha256": "30c1d7725d4c4604240528c6bb5ba79be5ff9a077bb2bcb7fe5656e30bb84ddc"
+    },
+    {
+      "path": "backend/data/catalog.json",
+      "bytes": 9212,
+      "sha256": "8ed23a3c607f6beb0b98b6aa5c5d9950c179c262bcf9ef4374eca731ad651936"
+    },
+    {
+      "path": "backend/data/districts.json",
+      "bytes": 2295,
+      "sha256": "8b446d54c2a2ab9b7701a60002f2114fb85a19726276f46d712653320bd37438"
+    },
+    {
+      "path": "backend/server.py",
+      "bytes": 26515,
+      "sha256": "5f033def9322a6c5c018167d4b8bc7f9bdc76e77198b2d7f178ddb30e4146ad0"
+    },
+    {
+      "path": "backend/test_server.py",
+      "bytes": 12820,
+      "sha256": "12a031fde12850c75e8736df2c6c57e20ba99f247cab5a70eeb5f462c1cb8190"
+    },
+    {
+      "path": "docs/API.md",
+      "bytes": 6496,
+      "sha256": "6434c08e759a9d1757835a06c5f29ad0091e5bc8f2cac9963f15fd9e9cffec85"
+    },
+    {
+      "path": "docs/BUILD_AND_RELEASE.md",
+      "bytes": 6418,
+      "sha256": "88cd9feb84f5ef885c214b3849f667211070d56a3a47a20c328a95ffebae6179"
+    },
+    {
+      "path": "docs/PRODUCTION_CHECKLIST.md",
+      "bytes": 7195,
+      "sha256": "4c84263e223ab0a2018d753c6943c02b88219d9798c30bf84c64cc79ce2206b3"
+    },
+    {
+      "path": "docs/SOURCES_AND_ASSUMPTIONS.md",
+      "bytes": 7848,
+      "sha256": "a314c9405a67ccc1c419d8edb2c78f2d9dc3da9a59c420aaeb728975279e1567"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "bytes": 1372,
+      "sha256": "2c8d4b520dc51f789dc5d9ece97121ea6becb4b0b63b24b277eb07fe52f187c5"
+    },
+    {
+      "path": "docs/backend-test-results.txt",
+      "bytes": 3581,
+      "sha256": "b7ae60412c13681d7d4cb963c5bf243095e208e36b49b50a6d20c6d2450fe85e"
+    },
+    {
+      "path": "docs/sample_pricing_INR.csv",
+      "bytes": 6191,
+      "sha256": "17d39018474a75fd82f4f41c21aa846d13ed41892a97176580d30444fc229091"
+    },
+    {
+      "path": "docs/verification.json",
+      "bytes": 585,
+      "sha256": "55cd07acd8798609ea0516c1c2755f1c95edcb89dadeaa5fa903e0784fd31bfa"
+    },
+    {
+      "path": "mobile/.env.example",
+      "bytes": 515,
+      "sha256": "31f751bbfdb74d0728ceca7e40d76b554545a9228713a823cd250a6e59093ca5"
+    },
+    {
+      "path": "mobile/App.js",
+      "bytes": 32322,
+      "sha256": "483b1cb925a18f09f367ab30fc90ed6d7ff2e42010580237a15bdd7a6fb37022"
+    },
+    {
+      "path": "mobile/app.config.js",
+      "bytes": 1268,
+      "sha256": "156ead27cdab4310ae7fb61449a1d870413c4ffad882703d9ce8922e57a51df0"
+    },
+    {
+      "path": "mobile/assets/adaptive-icon.png",
+      "bytes": 8569,
+      "sha256": "a4b8b494de672aa23197fcdbb70252bb28c5b6526498ce02c8cd54d497c41991"
+    },
+    {
+      "path": "mobile/assets/icon.png",
+      "bytes": 8675,
+      "sha256": "748bb7d6c6c32ac659cb81b3a610160edcf872bf8979458dc4db3836e7708429"
+    },
+    {
+      "path": "mobile/assets/splash.png",
+      "bytes": 9862,
+      "sha256": "cc43684972cfcdfd2ddbe357181d8abb7da28847e3a0d6d26662b48231b5eb80"
+    },
+    {
+      "path": "mobile/eas.json",
+      "bytes": 997,
+      "sha256": "02d0e7828642852ef8afbda61b16c012673b910ff5a4d3bd5835a56c09ed37c6"
+    },
+    {
+      "path": "mobile/src/catalog.json",
+      "bytes": 9212,
+      "sha256": "8ed23a3c607f6beb0b98b6aa5c5d9950c179c262bcf9ef4374eca731ad651936"
+    },
+    {
+      "path": "mobile/src/districts.json",
+      "bytes": 2295,
+      "sha256": "8b446d54c2a2ab9b7701a60002f2114fb85a19726276f46d712653320bd37438"
+    },
+    {
+      "path": "mobile/src/i18n.js",
+      "bytes": 99434,
+      "sha256": "94bfaa5e63216df9aff7f3f768005aafb94cd422dc6d93bd6fb787853a2aa564"
+    },
+    {
+      "path": "setup-mobile.mjs",
+      "bytes": 2642,
+      "sha256": "44d6a0c12bf91b483732dc1756cedcc2ef7a15e54f81b50e97e93f80e9fb346a"
+    }
+  ]
+}
