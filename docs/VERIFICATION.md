@@ -3,7 +3,7 @@
 Source version: 0.2.0 (security-hardening branch).
 
 - GitHub Actions backend security/domain test workflow completed successfully on 2026-12-30.
-- Python unit test suite: **47 tests run, all passed** (including staging OTP challenge expiry, request throttling, failed-attempt limits, single-use challenges, server-assigned roles, owner approval, admin TOTP and TOTP replay prevention).
+- Python unit test suite: **49 tests run, all passed** (including staging OTP challenge expiry, request throttling, failed-attempt limits, single-use challenges, server-assigned roles, owner approval, admin TOTP and TOTP replay prevention, unknown-number response consistency, and rejection of legacy shared-PIN sessions in staging).
 - Existing domain checks continue to cover booking idempotency, overlap prevention, role restrictions, profile validation, session expiry/revocation, pricing and account deletion.
 - The workflow runs `python -m unittest discover -s . -p "test_*.py" -v` from the backend directory.
 - This does not prove production security or deployment readiness. Staging uses a fixed shared test code and no SMS is sent.
