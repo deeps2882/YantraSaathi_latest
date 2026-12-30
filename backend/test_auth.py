@@ -59,6 +59,16 @@ class StagingAuthTests(unittest.TestCase):
     def challenge(self, mobile):
         return a.request_otp(self.db, {"mobile": mobile})["challenge_id"]
 
+    def test_legacy_demo_sessions_are_rejected_in_staging(self):
+        legacy = s.login(self.db, {"role": "customer", "pin": "old-demo"}, "old-demo")
+        with self.assertRaises(s.ApiError):
+            s.authenticate(self.db, legacy["token"])
+
+    def test_legacy_demo_login_route_is_disabled_in_staging(self):
+        with self.assertRaises(s.ApiError):
+            s.route(self.db, "POST", "/demo/login",
+                {"role": "admin", "pin": "old-demo"}, "", "old-demo")
+
     def test_role_is_server_assigned_not_client_selected(self):
         challenge = self.challenge("9000000001")
         result = a.verify_otp(self.db, {"mobile": "9000000001",
