@@ -560,7 +560,8 @@ if __name__=='__main__':
         check(bool(os.environ.get('YS_DEMO_PIN')),'Set YS_DEMO_PIN before starting legacy demo mode')
     else:
         check(len(os.environ.get('YS_AUTH_PEPPER',''))>=32,'Set a random YS_AUTH_PEPPER of at least 32 characters')
-        check(bool(os.environ.get('YS_STAGING_OTP')),'Set YS_STAGING_OTP for allow-listed staging accounts')
+        check(bool(re.fullmatch(r'\\d{6}',os.environ.get('YS_STAGING_OTP',''))),
+              'Set a six-digit YS_STAGING_OTP for allow-listed staging accounts')
         check(bool(os.environ.get('YS_STAGING_ACCOUNTS_JSON')),'Configure YS_STAGING_ACCOUNTS_JSON')
         from auth import _accounts
         staging_accounts = _accounts()
@@ -571,7 +572,7 @@ if __name__=='__main__':
                 admin_secrets = json.loads(os.environ.get('YS_ADMIN_TOTP_SECRETS_JSON','{}'))
             except json.JSONDecodeError:
                 raise ApiError('Administrator MFA configuration is invalid',503)
-            check(all(admin_secrets.get(m) for m in admin_mobiles),
+            check(isinstance(admin_secrets,dict) and all(admin_secrets.get(m) for m in admin_mobiles),
                   'Configure an individual TOTP secret for every staging admin',503)
     initialize()
     host=os.environ.get('YS_HOST','0.0.0.0' if os.environ.get('RENDER') else '127.0.0.1')
