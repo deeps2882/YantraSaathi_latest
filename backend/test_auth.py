@@ -105,10 +105,13 @@ class StagingAuthTests(unittest.TestCase):
         with self.assertRaises(s.ApiError):
             self.challenge("9000000001")
 
-    def test_unknown_number_does_not_disclose_enrollment(self):
+    def test_unknown_number_gets_indistinguishable_decoy_challenge(self):
         result = a.request_otp(self.db, {"mobile": "9000000099"})
-        self.assertNotIn("challenge_id", result)
-        self.assertIn("If this number is enrolled", result["message"])
+        self.assertIn("challenge_id", result)
+        self.assertEqual(result["expires_in_seconds"], 300)
+        with self.assertRaises(s.ApiError):
+            a.verify_otp(self.db, {"mobile": "9000000099",
+                "challenge_id": result["challenge_id"], "otp": "246810"})
 
     def test_expired_challenge_is_rejected(self):
         challenge = self.challenge("9000000001")
