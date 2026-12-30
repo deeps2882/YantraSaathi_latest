@@ -33,7 +33,6 @@ class StagingAuthTests(unittest.TestCase):
             "YS_AUTH_MODE": "staging",
             "YS_AUTH_PEPPER": "p" * 48,
             "YS_STAGING_OTP": "246810",
-            "YS_EXPOSE_TEST_OTP": "1",
             "YS_ADMIN_TOTP_SECRETS_JSON": json.dumps({"9000000004": "JBSWY3DPEHPK3PXP"}),
             "YS_STAGING_ACCOUNTS_JSON": json.dumps({
                 "9000000001": {"role": "customer", "name": "Staging Farmer"},
