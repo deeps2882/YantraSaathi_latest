@@ -80,6 +80,9 @@ def initialize():
       created TEXT NOT NULL, expires TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
       consumed INTEGER NOT NULL DEFAULT 0);
     CREATE INDEX IF NOT EXISTS auth_challenge_mobile ON auth_challenges(mobile,created);
+    CREATE TABLE IF NOT EXISTS admin_totp_uses(
+      user_id TEXT NOT NULL, counter INTEGER NOT NULL, used TEXT NOT NULL,
+      PRIMARY KEY(user_id,counter));
     CREATE TABLE IF NOT EXISTS machines(
       id TEXT PRIMARY KEY, owner_id TEXT REFERENCES users(id), type TEXT NOT NULL,
       title TEXT NOT NULL, centre TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
@@ -179,8 +182,9 @@ def save_profile(db, user, data):
         'fpo': data.get('fpo') is True}
     check(profile['category'] in ('General','OBC','SC','ST','Not disclosed'), 'Invalid category')
     check(profile['gender'] in ('Woman','Man','Other','Not disclosed'), 'Invalid gender option')
-    db.execute('UPDATE users SET name=?,mobile=?,profile=? WHERE id=?',
-               (name, mobile, json.dumps(profile), user['id']))
+    check(mobile == user['mobile'], 'Verified mobile number cannot be changed here; use account recovery')
+    db.execute('UPDATE users SET name=?,profile=? WHERE id=?',
+               (name, json.dumps(profile), user['id']))
     audit(db, user['id'], 'profile_updated', user['id'])
     return public_user(obj(db.execute('SELECT * FROM users WHERE id=?',(user['id'],)).fetchone()))
 
@@ -448,7 +452,7 @@ def delete_account(db,user):
 
 def route(db,method,path,data,token='',pin=''):
     if method=='GET' and path=='/health':
-        return {'ok':True,'mode':'DEMO ONLY','version':'0.1.0'}
+        return {'ok':True,'mode':os.environ.get('YS_AUTH_MODE','demo').upper(),'version':'0.2.0'}
     if method=='POST' and path=='/auth/request-otp':
         from auth import request_otp
         return request_otp(db,data)
