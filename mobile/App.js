@@ -157,8 +157,8 @@ export default function App() {
   async function requestOtp() {
     const result = await api('/auth/request-otp', 'POST', { mobile: loginMobile }, '');
     setChallenge(result.challenge_id);
-    setOtp(result.test_otp || '');
-    Alert.alert('Staging sign-in', result.message || 'Enter the test code for this enrolled account.');
+    setOtp('');
+    Alert.alert('Staging sign-in', result.message || 'Enter the staging test code provided to your test team.');
   }
   async function signIn() {
     const result = await api('/auth/verify-otp', 'POST',
