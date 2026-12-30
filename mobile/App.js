@@ -93,7 +93,8 @@ export default function App() {
 
   async function api(path, method = 'GET', body, overrideToken = token) {
     const url = base.replace(/\/+$/, '');
-    if (!/^https?:\/\//i.test(url)) throw new Error(t('invalidUrl'));
+    const localHttp = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(url);
+    if (!/^https:\/\//i.test(url) && !localHttp) throw new Error('Use HTTPS for staging and production APIs. HTTP is allowed only for local development.');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
