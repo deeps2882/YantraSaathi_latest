@@ -60,7 +60,7 @@ def _totp_valid(secret, supplied, at=None):
         key = base64.b32decode(secret.upper() + "=" * ((8 - len(secret) % 8) % 8))
     except Exception:
         return False
-    counter = int((at if at is not None else time.time()) // 30)
+    counter = int((at if at is not None else now().timestamp()) // 30)
     for offset in (-1, 0, 1):
         msg = struct.pack(">Q", counter + offset)
         digest = hmac.new(key, msg, hashlib.sha1).digest()
@@ -109,6 +109,8 @@ def verify_otp(db, data):
     mobile = data.get("mobile", "")
     check(isinstance(challenge_id, str) and 10 <= len(challenge_id) <= 100,
           "Invalid or expired sign-in challenge", 401)
+    check(isinstance(mobile, str) and re.fullmatch(r"[6-9]\d{9}", mobile),
+          "Invalid or expired sign-in challenge", 401)
     check(isinstance(otp, str) and re.fullmatch(r"\d{6}", otp),
           "Invalid or expired sign-in challenge", 401)
     row = db.execute("SELECT * FROM auth_challenges WHERE id=? AND mobile=?",
@@ -128,8 +130,12 @@ def verify_otp(db, data):
     if account["role"] == "owner":
         check(account["approved"], "Owner account is awaiting approval", 403)
     if account["role"] == "admin":
-        check(_totp_valid(os.environ.get("YS_ADMIN_TOTP_SECRET", ""),
-                          data.get("totp", "")),
+        try:
+            admin_secrets = json.loads(os.environ.get("YS_ADMIN_TOTP_SECRETS_JSON", "{}"))
+        except json.JSONDecodeError:
+            raise ApiError("Administrator MFA configuration is invalid", 503)
+        check(isinstance(admin_secrets, dict), "Administrator MFA configuration is invalid", 503)
+        check(_totp_valid(admin_secrets.get(mobile, ""), data.get("totp", "")),
               "Administrator MFA code is required or invalid", 401)
     db.execute("UPDATE auth_challenges SET consumed=1 WHERE id=?", (challenge_id,))
     uid = "staging-" + mobile
