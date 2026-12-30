@@ -37,7 +37,7 @@ Request a test code:
 {"mobile":"<allow-listed-10-digit-test-mobile>"}
 ```
 
-The response contains `challenge_id` and a five-minute expiry. When `YS_EXPOSE_TEST_OTP=1` is set, the response also contains `test_otp` so internal testers can sign in without an SMS provider. Keep this enabled only on restricted staging with fictional test accounts. The code is fixed by `YS_STAGING_OTP`; it is not a delivered OTP and must never be used for production or real users.
+The response contains `challenge_id` and a five-minute expiry. The response never returns the code. Testers enter the fixed value configured in `YS_STAGING_OTP`, which must be shared with them out-of-band through an appropriate secure channel. It is not delivered by SMS and is not real phone verification. Never use this fixed test code for production or real users.
 
 Verify the code:
 
