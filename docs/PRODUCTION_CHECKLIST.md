@@ -2,7 +2,7 @@
 
 ## Release blockers — not implemented in this demo
 
-- Replace `/demo/login`, all shared test accounts, and the demo PIN with real independently verified mobile accounts, OTP abuse controls, account recovery, session management and phone-change verification.
+- Replace the staging fixed test code with a real SMS/identity provider and independently verified mobile accounts before onboarding real users. Add provider webhook/signature validation where applicable, delivery failure handling, account recovery, phone-change reverification and abuse controls. The legacy `/demo/login` route must remain disabled on every hosted environment.
 - Provision individual owner accounts and approval/KYC/business verification as appropriate. Use separately provisioned, least-privileged admin accounts with MFA. Never let public registration choose an admin role.
 - Put the API behind a hardened HTTPS production service. Replace the Python demonstration HTTP server. Add request limits, monitoring, dependency maintenance, abuse controls, backups/restore drills, migrations, incident response and operational ownership.
 - Design a production data model and scalable transactional reservation service. Load-test same-slot contention, multi-device booking, idempotency, retries and tenant/role isolation.
@@ -23,7 +23,7 @@
 - Protect data at rest and in transit; define authorized staff access, retention, deletion, exports and backups. Demo SQLite is not encrypted at rest.
 - The in-app demo deletion removes profile details, phone and booking delivery address and revokes sessions. Retained booking IDs and operational records can remain linkable; this is pseudonymization, not a certified irreversible anonymization process. Define a lawful production retention/deletion design before launch.
 - Add an appropriate web deletion/contact route, privacy-policy URL, data-safety/privacy declarations and review-ready account-management flow for the actual stores and final features.
-- User profile updates to a phone number in this demo are not verified. Real phone changes must reverify and preserve account identity safely.
+- The staging customer profile treats the verified-at-sign-in mobile as immutable. Production phone changes still need a secure reverification and recovery workflow.
 
 ## Language, reference data and accessibility
 
@@ -31,6 +31,17 @@
 - Test scripts, wrapping, text enlargement, screen readers, contrast and 48dp-or-larger touch targets on small phones and tablets.
 - Translate remaining technical validation messages and any permission prompts before claiming full six-language localization. Proper names and owner-provided content currently remain as entered.
 - Reconcile the offline district list with a current authoritative district registry, including spellings, renamings, boundaries, new districts and Puducherry region semantics. Integrate a maintained source if district correctness is business-critical.
+
+## Implemented staging-auth prototype — test use only
+
+- Staging-only routes: `POST /auth/request-otp` and `POST /auth/verify-otp`. The server derives roles from an explicit test-account allow-list; clients cannot select or escalate roles.
+- A fixed six-digit test code is configured server-side and shared with internal testers out-of-band. No SMS is sent and the code is never returned by the API. This is not phone ownership verification.
+- Per-mobile request cap: three challenges per 15 minutes. Challenge lifetime: five minutes. Verification cap: five attempts per challenge. Successful challenges are single-use.
+- Admins have individual TOTP secrets and TOTP counter replay prevention. Owner accounts require server-side approval. Sessions remain opaque, hashed, eight-hour and revocable.
+- Mobile app login now uses this flow, removes the role selector/shared PIN, treats the mobile as read-only after sign-in, and requires HTTPS except localhost during local development.
+- API responses include basic hardening headers. A GitHub Actions workflow runs backend unit tests on pushes to the security branch and relevant pull requests.
+
+**Limitations:** the fixed code is shared across test accounts, there is no real SMS delivery, there is not yet a production-grade global/IP abuse-control layer, and the Python standard-library HTTP server/SQLite data store are not production architecture. Render web services are internet-reachable by default. Keep the account allow-list small, use fictional data only, and do not invite public users or deploy as a production service. The prototype must pass a separate security review and migrate to a real identity provider, hardened API framework, PostgreSQL, durable backups, monitoring and operational controls before launch.
 
 ## Manual end-to-end acceptance
 

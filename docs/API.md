@@ -1,6 +1,8 @@
-# YantraSaathi demonstration API
+# YantraSaathi staging API
 
-JSON request and response bodies. All routes except health and demo login require `Authorization: Bearer <opaque-session-token>`. Sessions expire after eight hours; the server stores only token hashes. This is still demonstration authentication using a shared operator PIN, not production identity verification.
+JSON request and response bodies. In `YS_AUTH_MODE=staging`, only health and the two staging-authentication routes are public. All other routes require `Authorization: Bearer <opaque-session-token>`. Sessions expire after eight hours; the server stores only token hashes.
+
+Staging authentication uses a fixed test code for explicitly allow-listed fictional accounts. **No SMS is sent and this is not real phone verification.** The shared-PIN demo login is disabled in staging and remains available only when `YS_AUTH_MODE=demo` for local legacy testing. Never run demo mode on a hosted service.
 
 No network requests to third-party services are made by the Python backend. Call, email and Google Maps links are opened by the device. Location permission is requested on the device; search coordinates go to the configured API.
 
@@ -8,8 +10,10 @@ No network requests to third-party services are made by the Python backend. Call
 
 | Method | Route | Role / purpose |
 |---|---|---|
-| GET | `/health` | Public; demo status |
-| POST | `/demo/login` | Demo PIN, role and optional fictional mobile |
+| GET | `/health` | Public; reports configured mode |
+| POST | `/auth/request-otp` | Staging only; requests a test code for an allow-listed mobile |
+| POST | `/auth/verify-otp` | Staging only; verifies test code and admin TOTP, returns session |
+| POST | `/demo/login` | Legacy local demo mode only; disabled in staging |
 | GET | `/me` | Own user/profile |
 | PUT | `/me` | Customer profile update |
 | DELETE | `/me` | Customer demo deletion; blocked by active bookings |
@@ -25,7 +29,27 @@ No network requests to third-party services are made by the Python backend. Call
 | GET | `/admin` | Admin counts, masks, policy and recent audit |
 | PUT | `/admin/policy` | Admin updates demo pricing assumptions |
 
-## Demo login
+## Staging sign-in
+
+Request a test code:
+
+```json
+{"mobile":"<allow-listed-10-digit-test-mobile>"}
+```
+
+The response contains `challenge_id` and a five-minute expiry. The response never returns the code. Testers enter the fixed value configured in `YS_STAGING_OTP`, which must be shared with them out-of-band through an appropriate secure channel. It is not delivered by SMS and is not real phone verification. Never use this fixed test code for production or real users.
+
+Verify the code:
+
+```json
+{"mobile":"<allow-listed-10-digit-test-mobile>","challenge_id":"<challenge-id>","otp":"<six-digit-test-code>"}
+```
+
+Administrators must also provide a six-digit authenticator-app TOTP in `totp`. Admin TOTP secrets are individually provisioned in `YS_ADMIN_TOTP_SECRETS_JSON`, keyed by each admin test mobile. The server assigns the role from `YS_STAGING_ACCOUNTS_JSON`; a client-supplied role is ignored. Owners must have `"approved":true` in that server-side allow-list.
+
+Controls: maximum three code requests per mobile per 15 minutes; five verification attempts per challenge; five-minute challenge expiry; one successful use; hashed/HMAC-protected code storage; eight-hour revocable bearer sessions; and replay prevention for admin TOTP counters. The staging code is shared among the configured staging test accounts, so it is not suitable for real identity verification.
+
+## Legacy local demo login
 
 ```json
 {"role":"customer","pin":"YOUR_SERVER_TEST_PIN","mobile":"9000000001"}

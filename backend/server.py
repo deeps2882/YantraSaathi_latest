@@ -1,5 +1,5 @@
-"""YantraSaathi demonstration API. Python 3.10+, standard library only.
-NOT production authentication. Never expose this demo to the public Internet.
+"""YantraSaathi prototype API. Python 3.10+, standard library only.
+Staging authentication is test-only and is not approved for production use.
 """
 import datetime as dt
 import hashlib
@@ -75,6 +75,14 @@ def initialize():
       deleted INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS sessions(
       token_hash TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), expires TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS auth_challenges(
+      id TEXT PRIMARY KEY, mobile TEXT NOT NULL, otp_hash TEXT NOT NULL,
+      created TEXT NOT NULL, expires TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+      consumed INTEGER NOT NULL DEFAULT 0);
+    CREATE INDEX IF NOT EXISTS auth_challenge_mobile ON auth_challenges(mobile,created);
+    CREATE TABLE IF NOT EXISTS admin_totp_uses(
+      user_id TEXT NOT NULL, counter INTEGER NOT NULL, used TEXT NOT NULL,
+      PRIMARY KEY(user_id,counter));
     CREATE TABLE IF NOT EXISTS machines(
       id TEXT PRIMARY KEY, owner_id TEXT REFERENCES users(id), type TEXT NOT NULL,
       title TEXT NOT NULL, centre TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
@@ -121,8 +129,9 @@ def require_role(user, *roles):
 def authenticate(db, token):
     hashed = hashlib.sha256(token.encode()).hexdigest()
     user = db.execute('''SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
-       WHERE s.token_hash=? AND s.expires>? AND u.deleted=0''',
-       (hashed, now().isoformat())).fetchone()
+       WHERE s.token_hash=? AND s.expires>? AND u.deleted=0
+         AND (?!='staging' OR u.id NOT LIKE 'demo-%')''',
+       (hashed, now().isoformat(), os.environ.get('YS_AUTH_MODE','demo'))).fetchone()
     check(user is not None, 'Please sign in again', 401)
     return dict(user)
 
@@ -174,8 +183,9 @@ def save_profile(db, user, data):
         'fpo': data.get('fpo') is True}
     check(profile['category'] in ('General','OBC','SC','ST','Not disclosed'), 'Invalid category')
     check(profile['gender'] in ('Woman','Man','Other','Not disclosed'), 'Invalid gender option')
-    db.execute('UPDATE users SET name=?,mobile=?,profile=? WHERE id=?',
-               (name, mobile, json.dumps(profile), user['id']))
+    check(mobile == user['mobile'], 'Verified mobile number cannot be changed here; use account recovery')
+    db.execute('UPDATE users SET name=?,profile=? WHERE id=?',
+               (name, json.dumps(profile), user['id']))
     audit(db, user['id'], 'profile_updated', user['id'])
     return public_user(obj(db.execute('SELECT * FROM users WHERE id=?',(user['id'],)).fetchone()))
 
@@ -443,8 +453,16 @@ def delete_account(db,user):
 
 def route(db,method,path,data,token='',pin=''):
     if method=='GET' and path=='/health':
-        return {'ok':True,'mode':'DEMO ONLY','version':'0.1.0'}
+        return {'ok':True,'mode':os.environ.get('YS_AUTH_MODE','demo').upper(),'version':'0.2.0'}
+    if method=='POST' and path=='/auth/request-otp':
+        from auth import request_otp
+        return request_otp(db,data)
+    if method=='POST' and path=='/auth/verify-otp':
+        from auth import verify_otp
+        return verify_otp(db,data)
     if method=='POST' and path=='/demo/login':
+        check(os.environ.get('YS_AUTH_MODE')=='demo' and os.environ.get('YS_DEMO_PIN'),
+              'Legacy demo authentication is disabled', 404)
         return login(db,data,pin)
     user=authenticate(db,token)
     if path=='/me' and method=='GET':
@@ -477,7 +495,7 @@ def route(db,method,path,data,token='',pin=''):
     raise ApiError('Endpoint not found',404)
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='YantraSaathiDemo/0.1'
+    server_version='YantraSaathiAPI/0.2'
 
     def log_message(self,*args):
         # Do not log names, tokens, phone numbers, query strings or form payloads.
@@ -490,6 +508,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('X-Frame-Options','DENY')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Content-Security-Policy',"default-src 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -534,13 +555,32 @@ class Handler(BaseHTTPRequestHandler):
     do_DELETE=handle_request
 
 if __name__=='__main__':
-    check(bool(os.environ.get('YS_DEMO_PIN')),'Set a strong YS_DEMO_PIN before starting the demo')
+    mode=os.environ.get('YS_AUTH_MODE','demo')
+    check(mode in ('demo','staging'),'Set YS_AUTH_MODE to demo or staging')
+    if mode=='demo':
+        check(bool(os.environ.get('YS_DEMO_PIN')),'Set YS_DEMO_PIN before starting legacy demo mode')
+    else:
+        check(len(os.environ.get('YS_AUTH_PEPPER',''))>=32,'Set a random YS_AUTH_PEPPER of at least 32 characters')
+        check(bool(re.fullmatch(r'\d{6}',os.environ.get('YS_STAGING_OTP',''))),
+              'Set a six-digit YS_STAGING_OTP for allow-listed staging accounts')
+        check(bool(os.environ.get('YS_STAGING_ACCOUNTS_JSON')),'Configure YS_STAGING_ACCOUNTS_JSON')
+        from auth import _accounts
+        staging_accounts = _accounts()
+        check(bool(staging_accounts),'At least one staging account must be configured',503)
+        admin_mobiles = [m for m,a in staging_accounts.items() if a['role']=='admin']
+        if admin_mobiles:
+            try:
+                admin_secrets = json.loads(os.environ.get('YS_ADMIN_TOTP_SECRETS_JSON','{}'))
+            except json.JSONDecodeError:
+                raise ApiError('Administrator MFA configuration is invalid',503)
+            check(isinstance(admin_secrets,dict) and all(admin_secrets.get(m) for m in admin_mobiles),
+                  'Configure an individual TOTP secret for every staging admin',503)
     initialize()
-    host=os.environ.get('YS_HOST','127.0.0.1')
-    port=int(os.environ.get('YS_PORT','8080'))
+    host=os.environ.get('YS_HOST','0.0.0.0' if os.environ.get('RENDER') else '127.0.0.1')
+    port=int(os.environ.get('PORT',os.environ.get('YS_PORT','8080')))
     server=ThreadingHTTPServer((host,port),Handler)
     server.daemon_threads=True
-    print(f'YantraSaathi DEMO API on {host}:{port}; trusted test network only. Ctrl+C to stop.')
+    print(f'YantraSaathi {mode.upper()} API on {host}:{port}; test accounts only. Ctrl+C to stop.')
     try:
         server.serve_forever()
     except KeyboardInterrupt:
